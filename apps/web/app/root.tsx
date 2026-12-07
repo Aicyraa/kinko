@@ -33,7 +33,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
-				<meta name="theme-color" content="#FFFFFF" />
+				<meta name="theme-color" content="#FAFAFA" />
 				<Meta />
 				<Links />
 			</head>
@@ -82,7 +82,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
 	return (
 		<main className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
-			<div className="max-w-lg w-full rounded-xl border border-border bg-card p-6 space-y-3">
+			<div className="max-w-lg w-full rounded-xl border border-border bg-card p-6 space-y-3 shadow-[var(--shadow-elevated)]">
 				<h1 className="text-2xl font-semibold tracking-tight">{message}</h1>
 				<p className="text-sm text-muted-foreground">{details}</p>
 				{stack && (

@@ -6,10 +6,10 @@ import type { Route } from './+types/home';
 
 export function meta(_: Route.MetaArgs) {
 	return [
-		{ title: 'Kinko — Cloud File Vault' },
+		{ title: 'Kinko' },
 		{
 			name: 'description',
-			content: 'Tenant-isolated cloud file management and analytics.',
+			content: 'Fast, private cloud file storage.',
 		},
 	];
 }
@@ -19,7 +19,7 @@ export default function Home() {
 
 	if (isLoading) {
 		return (
-			<main className="min-h-screen bg-secondary flex items-center justify-center p-6">
+			<main className="min-h-screen bg-background kinko-canvas-dots flex items-center justify-center p-6">
 				<div className="flex items-center gap-3 text-sm text-muted-foreground">
 					<div className="size-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
 					<span>Restoring session…</span>

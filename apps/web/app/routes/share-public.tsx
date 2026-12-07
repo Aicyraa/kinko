@@ -1,5 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Download, FileText, Lock, ShieldCheck } from 'lucide-react';
+import {
+	AlertTriangle,
+	Download,
+	FileArchive,
+	FileAudio,
+	FileCode2,
+	FileImage,
+	FileText,
+	FileVideo,
+	Lock,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { type FormEvent, useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
@@ -35,6 +45,35 @@ interface PublicShareMetadata {
 		sizeBytes: number;
 		updatedAt: string;
 	};
+}
+
+function getFileExtension(fileName: string): string {
+	const parts = fileName.split('.');
+	if (parts.length < 2) return 'FILE';
+	return (parts.pop() || 'FILE').toUpperCase().slice(0, 6);
+}
+
+function getFileTypeIcon(mimeType: string) {
+	if (mimeType.startsWith('image/')) return FileImage;
+	if (mimeType.startsWith('audio/')) return FileAudio;
+	if (mimeType.startsWith('video/')) return FileVideo;
+	if (
+		mimeType.includes('zip') ||
+		mimeType.includes('tar') ||
+		mimeType.includes('gzip') ||
+		mimeType.includes('archive')
+	) {
+		return FileArchive;
+	}
+	if (
+		mimeType.includes('javascript') ||
+		mimeType.includes('typescript') ||
+		mimeType.includes('json') ||
+		mimeType.startsWith('text/x-')
+	) {
+		return FileCode2;
+	}
+	return FileText;
 }
 
 export default function PublicSharePage() {
@@ -93,32 +132,59 @@ export default function PublicSharePage() {
 		}
 	}
 
+	const FileIcon = metaQuery.data
+		? getFileTypeIcon(metaQuery.data.file.mimeType)
+		: FileText;
+	const extension = metaQuery.data
+		? getFileExtension(metaQuery.data.file.name)
+		: 'FILE';
+
 	return (
-		<div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6">
+		<div className="min-h-screen bg-background kinko-canvas-dots text-foreground flex flex-col items-center justify-center p-6">
 			<motion.div
 				initial={{ opacity: 0, y: 12 }}
 				animate={{ opacity: 1, y: 0 }}
-				transition={{ duration: 0.28 }}
-				className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-sm space-y-6"
+				transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+				className="w-full max-w-md rounded-2xl border border-border/90 bg-card p-7 sm:p-8 shadow-[var(--shadow-elevated)] space-y-6"
 			>
 				<div className="flex items-center justify-between">
-					<Link to="/" className="flex items-center gap-2.5">
-						<div className="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-mono text-xs font-semibold">
-							金
+					<Link
+						to="/"
+						className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+					>
+						<div className="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-[var(--shadow-card)]">
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.9"
+								aria-hidden="true"
+							>
+								<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
+								<circle cx="12" cy="12" r="3.2" />
+								<path d="M12 6v2.8M12 15.2V18M6 12h2.8M15.2 12H18" />
+							</svg>
 						</div>
 						<span translate="no" className="font-semibold tracking-tight">
-							Kinko Vault
+							Kinko
 						</span>
 					</Link>
-					<Badge variant="secondary" className="font-mono text-[10px] gap-1">
-						<ShieldCheck className="size-3" aria-hidden="true" />
-						Shared Link
+					<Badge
+						variant="secondary"
+						className="text-[11px] font-medium text-muted-foreground"
+					>
+						Shared file
 					</Badge>
 				</div>
 
 				{metaQuery.isLoading ? (
-					<div role="status" className="py-10 text-center text-sm text-muted-foreground">
-						Verifying share link…
+					<div
+						role="status"
+						className="py-12 text-center text-sm text-muted-foreground"
+					>
+						Checking shared link…
 					</div>
 				) : metaQuery.isError ? (
 					<div className="py-6 text-center space-y-3">
@@ -129,21 +195,29 @@ export default function PublicSharePage() {
 							/>
 						</div>
 						<h1 className="text-lg font-semibold tracking-tight">
-							Share Link Unavailable
+							Link unavailable
 						</h1>
 						<p className="text-sm text-muted-foreground">
 							{metaQuery.error instanceof ApiError
 								? metaQuery.error.message
-								: 'This link may have expired or been revoked.'}
+								: 'This link may have expired or been removed.'}
 						</p>
 					</div>
 				) : metaQuery.data ? (
 					<div className="space-y-6">
-						<div className="rounded-xl border border-border bg-secondary/40 p-4 flex items-start gap-3.5">
-							<div className="size-10 rounded-lg bg-card border border-border flex items-center justify-center shrink-0">
-								<FileText className="size-5" aria-hidden="true" />
+						<div className="rounded-xl border border-border bg-secondary/45 px-5 py-6 text-center space-y-3">
+							<div className="mx-auto size-14 rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] flex items-center justify-center relative">
+								<FileIcon
+									className="size-6 text-foreground"
+									aria-hidden="true"
+								/>
 							</div>
-							<div className="min-w-0 space-y-1">
+							<div className="flex items-center justify-center">
+								<span className="inline-flex items-center rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground">
+									{extension}
+								</span>
+							</div>
+							<div className="space-y-1 min-w-0">
 								<h1 className="text-base font-semibold tracking-tight break-words">
 									{metaQuery.data.file.name}
 								</h1>
@@ -173,7 +247,7 @@ export default function PublicSharePage() {
 										id={passwordId}
 										type="password"
 										autoComplete="current-password"
-										placeholder="Enter share password…"
+										placeholder="Enter share password"
 										value={password}
 										onChange={(e) => setPassword(e.target.value)}
 										required
@@ -187,7 +261,7 @@ export default function PublicSharePage() {
 
 								<Button
 									type="submit"
-									className="w-full"
+									className="w-full h-10"
 									disabled={downloading || !password}
 								>
 									<Download className="size-4" aria-hidden="true" />
@@ -205,7 +279,7 @@ export default function PublicSharePage() {
 								)}
 								<Button
 									type="button"
-									className="w-full"
+									className="w-full h-10"
 									disabled={downloading}
 									onClick={() => void handleDownload()}
 								>

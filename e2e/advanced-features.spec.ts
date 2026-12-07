@@ -35,8 +35,8 @@ test.describe('Kinko Phase 6 Advanced Features (#63-#70)', () => {
 			page.getByText('Q4-Product-Architecture-Brief.pdf'),
 		).toBeVisible({ timeout: 10_000 });
 
-		// Return to Files
-		await page.getByRole('link', { name: 'Files' }).click();
+		// Return to My Files
+		await page.getByRole('link', { name: 'My Files' }).click();
 		await expect(page).toHaveURL(/\/files$/, { timeout: 15_000 });
 
 		// 3. Share Links (#65) & Permissions (#66)
@@ -98,7 +98,7 @@ test.describe('Kinko Phase 6 Advanced Features (#63-#70)', () => {
 
 		await anonPage.reload();
 		await expect(
-			anonPage.getByRole('heading', { name: 'Share Link Unavailable' }),
+			anonPage.getByRole('heading', { name: 'Link unavailable' }),
 		).toBeVisible({ timeout: 10_000 });
 		await anonContext.close();
 

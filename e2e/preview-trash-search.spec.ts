@@ -75,7 +75,7 @@ test.describe('Kinko Inline Previews, Trash & Search (#44-#54)', () => {
 		await previewDialog.getByRole('button', { name: 'Close preview' }).click();
 
 		// 5. Search with filename & type filters (#52-#54)
-		await page.getByRole('link', { name: 'Search' }).click();
+		await page.getByRole('link', { name: 'Advanced search' }).click();
 		await expect(page).toHaveURL(/\/search/);
 		await page.getByLabel('Filename').fill('architecture');
 		await expect(
@@ -94,7 +94,7 @@ test.describe('Kinko Inline Previews, Trash & Search (#44-#54)', () => {
 		});
 
 		// 6. Trash: upload disposable file -> soft-delete -> restore -> soft-delete -> delete forever (#48-#50)
-		await page.getByRole('link', { name: 'Files' }).click();
+		await page.getByRole('link', { name: 'My Files' }).click();
 		await expect(page).toHaveURL(/\/files$/);
 
 		const ts = Date.now();
@@ -131,7 +131,7 @@ test.describe('Kinko Inline Previews, Trash & Search (#44-#54)', () => {
 		await expect(tempRow).toBeHidden({ timeout: 10_000 });
 
 		// Verify restored in /files, then soft-delete again and Delete Forever
-		await page.getByRole('link', { name: 'Files' }).click();
+		await page.getByRole('link', { name: 'My Files' }).click();
 		await expect(
 			page.getByRole('button', { name: `Actions for ${tempName}` }),
 		).toBeVisible({ timeout: 10_000 });

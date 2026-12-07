@@ -31,7 +31,7 @@ test.describe('Kinko Auth & Workspace Onboarding (#16, #19, #33)', () => {
 		// Switch to Create Account
 		await page.getByRole('tab', { name: 'Create Account' }).click();
 		await expect(
-			page.getByRole('heading', { name: 'Create your vault' }),
+			page.getByRole('heading', { name: 'Create your account' }),
 		).toBeVisible();
 
 		const uniqueId = Date.now();
@@ -64,7 +64,8 @@ test.describe('Kinko Auth & Workspace Onboarding (#16, #19, #33)', () => {
 		).toBeVisible({ timeout: 15_000 });
 
 		// Sign out and confirm reload stays unauthenticated
-		await page.getByRole('button', { name: 'Sign Out' }).click();
+		await page.getByRole('button', { name: 'Account menu' }).click();
+		await page.getByRole('menuitem', { name: 'Sign Out' }).click();
 		await expect(
 			page.getByRole('heading', { name: 'Welcome back' }),
 		).toBeVisible({ timeout: 15_000 });

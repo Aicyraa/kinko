@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Check, Circle, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type FormEvent, useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -11,6 +11,42 @@ import { Label } from '../ui/label';
 
 interface AuthFormProps {
 	mode: 'signin' | 'signup';
+}
+
+interface PasswordRule {
+	id: string;
+	label: string;
+	met: boolean;
+	errorMessage: string;
+}
+
+function getPasswordRules(password: string): PasswordRule[] {
+	return [
+		{
+			id: 'length',
+			label: 'At least 8 characters',
+			met: password.length >= 8,
+			errorMessage: 'Password must be at least 8 characters long.',
+		},
+		{
+			id: 'uppercase',
+			label: 'Uppercase letter',
+			met: /[A-Z]/.test(password),
+			errorMessage: 'Password must include at least one uppercase letter.',
+		},
+		{
+			id: 'lowercase',
+			label: 'Lowercase letter',
+			met: /[a-z]/.test(password),
+			errorMessage: 'Password must include at least one lowercase letter.',
+		},
+		{
+			id: 'number-symbol',
+			label: 'Number & symbol',
+			met: /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password),
+			errorMessage: 'Password must include both a number and a symbol.',
+		},
+	];
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
@@ -31,26 +67,40 @@ export function AuthForm({ mode }: AuthFormProps) {
 	const confirmId = useId();
 
 	const isPending = signIn.isPending || signUp.isPending;
+	const passwordRules = getPasswordRules(password);
 
 	async function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
 		setFormError(null);
+
+		if (!email.trim()) {
+			setFormError('Please enter your email address.');
+			return;
+		}
 
 		if (mode === 'signup') {
 			if (!name.trim()) {
 				setFormError('Please enter your full name.');
 				return;
 			}
+			const unmetRule = passwordRules.find((rule) => !rule.met);
+			if (unmetRule) {
+				setFormError(unmetRule.errorMessage);
+				return;
+			}
 			if (password !== passwordConfirm) {
 				setFormError('Passwords do not match.');
 				return;
 			}
+		} else if (!password) {
+			setFormError('Please enter your password.');
+			return;
 		}
 
 		try {
 			if (mode === 'signin') {
 				await signIn.mutateAsync({ email: email.trim(), password });
-				toast.success('Signed in to Kinko');
+				toast.success('Signed in');
 			} else {
 				await signUp.mutateAsync({
 					name: name.trim(),
@@ -58,14 +108,14 @@ export function AuthForm({ mode }: AuthFormProps) {
 					password,
 					passwordConfirm,
 				});
-				toast.success('Account created & workspace provisioned');
+				toast.success('Account created');
 			}
-			navigate('/', { replace: true });
+			navigate('/files', { replace: true });
 		} catch (err) {
 			const message =
 				err instanceof ApiError
 					? err.message
-					: 'Authentication failed. Check your credentials and try again.';
+					: 'Could not sign in. Please check your credentials and try again.';
 			setFormError(message);
 		}
 	}
@@ -74,24 +124,14 @@ export function AuthForm({ mode }: AuthFormProps) {
 		<motion.div
 			initial={{ opacity: 0, y: 12 }}
 			animate={{ opacity: 1, y: 0 }}
-			transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-			className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs"
+			transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+			className="rounded-2xl border border-border/90 bg-card p-7 sm:p-8 shadow-[var(--shadow-elevated)]"
 		>
-			{/* Mobile header */}
-			<div className="lg:hidden flex items-center gap-2.5 mb-6">
-				<div className="size-8 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-mono text-xs font-semibold">
-					金
-				</div>
-				<span translate="no" className="text-base font-semibold tracking-tight">
-					Kinko
-				</span>
-			</div>
-
 			{/* Mode switcher with shared layoutId indicator */}
 			<div
 				role="tablist"
 				aria-label="Authentication mode"
-				className="grid grid-cols-2 rounded-lg bg-secondary p-1 border border-border mb-6"
+				className="grid grid-cols-2 rounded-lg bg-secondary p-1 border border-border/80 mb-6"
 			>
 				<Link
 					to="/signin"
@@ -104,7 +144,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 						<motion.span
 							layoutId="auth-mode-pill"
 							transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-							className="absolute inset-0 rounded-md bg-card shadow-xs border border-border"
+							className="absolute inset-0 rounded-md bg-card shadow-[var(--shadow-card)] border border-border/80"
 						/>
 					)}
 					<span
@@ -127,7 +167,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 						<motion.span
 							layoutId="auth-mode-pill"
 							transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-							className="absolute inset-0 rounded-md bg-card shadow-xs border border-border"
+							className="absolute inset-0 rounded-md bg-card shadow-[var(--shadow-card)] border border-border/80"
 						/>
 					)}
 					<span
@@ -141,13 +181,13 @@ export function AuthForm({ mode }: AuthFormProps) {
 			</div>
 
 			<div className="space-y-1.5 mb-6">
-				<h2 className="text-xl font-semibold tracking-tight text-balance">
-					{mode === 'signin' ? 'Welcome back' : 'Create your vault'}
-				</h2>
+				<h1 className="text-xl font-semibold tracking-tight text-balance">
+					{mode === 'signin' ? 'Welcome back' : 'Create your account'}
+				</h1>
 				<p className="text-sm text-muted-foreground">
 					{mode === 'signin'
-						? 'Sign in with your email and password to access your workspaces.'
-						: 'Your default private workspace will be provisioned automatically.'}
+						? 'Enter your email and password to continue.'
+						: 'Start organizing your files in a private workspace.'}
 				</p>
 			</div>
 
@@ -177,7 +217,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 							name="name"
 							type="text"
 							autoComplete="name"
-							placeholder="Ada Lovelace…"
+							placeholder="Alex Rivera"
 							value={name}
 							onChange={(e) => setName(e.target.value)}
 							required
@@ -194,7 +234,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 						type="email"
 						autoComplete="email"
 						spellCheck={false}
-						placeholder="name@company.com…"
+						placeholder="you@example.com"
 						value={email}
 						onChange={(e) => setEmail(e.target.value)}
 						required
@@ -212,7 +252,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 							autoComplete={
 								mode === 'signin' ? 'current-password' : 'new-password'
 							}
-							placeholder="Enter your password…"
+							placeholder="Enter password"
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 							required
@@ -232,10 +272,36 @@ export function AuthForm({ mode }: AuthFormProps) {
 							)}
 						</button>
 					</div>
+
 					{mode === 'signup' && (
-						<p className="text-xs text-muted-foreground">
-							8+ chars with uppercase, lowercase, number, and symbol.
-						</p>
+						<ul
+							aria-label="Password requirements"
+							className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-1.5"
+						>
+							{passwordRules.map((rule) => (
+								<li
+									key={rule.id}
+									className={`flex items-center gap-1.5 text-xs transition-colors ${
+										rule.met
+											? 'text-foreground font-medium'
+											: 'text-muted-foreground/70'
+									}`}
+								>
+									{rule.met ? (
+										<Check
+											className="size-3.5 shrink-0 text-foreground"
+											aria-hidden="true"
+										/>
+									) : (
+										<Circle
+											className="size-3.5 shrink-0 text-muted-foreground/45"
+											aria-hidden="true"
+										/>
+									)}
+									<span>{rule.label}</span>
+								</li>
+							))}
+						</ul>
 					)}
 				</div>
 
@@ -247,7 +313,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 							name="passwordConfirm"
 							type={showPassword ? 'text' : 'password'}
 							autoComplete="new-password"
-							placeholder="Re-enter your password…"
+							placeholder="Re-enter password"
 							value={passwordConfirm}
 							onChange={(e) => setPasswordConfirm(e.target.value)}
 							required

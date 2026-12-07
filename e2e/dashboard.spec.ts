@@ -19,8 +19,8 @@ test.describe('Kinko Dashboard Overview & Analytics (#55-#62)', () => {
 		await page.getByRole('button', { name: 'Sign In' }).click();
 		await expect(page).toHaveURL(/\/files/, { timeout: 15_000 });
 
-		// Navigate to Overview (/dashboard)
-		await page.getByRole('link', { name: 'Overview' }).click();
+		// Navigate to Home (/dashboard)
+		await page.getByRole('link', { name: 'Home' }).click();
 		await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
 
 		await expect(

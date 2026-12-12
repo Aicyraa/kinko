@@ -50,13 +50,10 @@ export function FileManagerSkeleton({ viewMode }: { viewMode: 'grid' | 'list' })
 			{GRID_SKEL_IDS.map((id) => (
 				<div
 					key={id}
-					className="rounded-xl border border-border bg-card p-4 space-y-4 animate-pulse"
+					className="rounded-xl border border-border bg-card overflow-hidden animate-pulse"
 				>
-					<div className="flex items-center justify-between">
-						<div className="size-9 rounded-lg bg-secondary" />
-						<div className="size-4 rounded bg-secondary" />
-					</div>
-					<div className="space-y-2">
+					<div className="aspect-[16/10] bg-secondary/50 border-b border-border" />
+					<div className="p-3.5 space-y-2">
 						<div className="h-4 w-3/4 rounded bg-secondary" />
 						<div className="h-3 w-1/2 rounded bg-secondary" />
 					</div>
@@ -81,12 +78,12 @@ export function FileManagerEmpty({
 				<Upload className="size-5 text-muted-foreground" aria-hidden="true" />
 			</div>
 			<div className="space-y-1.5 max-w-sm mx-auto">
-				<h2 className="text-base font-semibold tracking-tight">
-					{isRoot ? 'This vault is empty' : 'This folder is empty'}
+				<h2 className="text-base font-medium tracking-tight">
+					{isRoot ? 'No files here yet' : 'This folder is empty'}
 				</h2>
 				<p className="text-sm text-muted-foreground">
-					Drag and drop files anywhere on this canvas, or create a folder to
-					organize your assets.
+					Drag and drop files anywhere here, or create a folder to organize
+					your work.
 				</p>
 			</div>
 			<div className="flex items-center justify-center gap-3 pt-1">
@@ -118,8 +115,8 @@ export function FileManagerError({
 			<div className="size-10 rounded-lg bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
 				<AlertTriangle className="size-5" aria-hidden="true" />
 			</div>
-			<h2 className="text-base font-semibold tracking-tight">
-				Could not load vault contents
+			<h2 className="text-base font-medium tracking-tight">
+				Could not load files
 			</h2>
 			<p className="text-sm text-muted-foreground max-w-md mx-auto">
 				{message}

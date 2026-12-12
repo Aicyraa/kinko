@@ -1,4 +1,6 @@
 import {
+	ArrowDown,
+	ArrowUp,
 	Download,
 	Eye,
 	Folder,
@@ -13,6 +15,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
+import type { SortField, SortOrder } from '../../hooks/use-files';
 import { type FileItem, type FolderItem, formatBytes, formatDate } from '../../lib/api';
 import { Checkbox } from '../ui/checkbox';
 import {
@@ -40,6 +43,10 @@ interface FileListViewProps {
 	favoriteFileIds: Set<string>;
 	favoriteFolderIds: Set<string>;
 	allSelected: boolean;
+	sortBy?: SortField;
+	sortOrder?: SortOrder;
+	onSortChange?: (field: SortField) => void;
+	onToggleSortOrder?: () => void;
 	onToggleSelectAll: () => void;
 	onToggleSelect: (key: string) => void;
 	onToggleFavorite: (
@@ -64,6 +71,10 @@ export function FileListView({
 	favoriteFileIds,
 	favoriteFolderIds,
 	allSelected,
+	sortBy = 'name',
+	sortOrder = 'asc',
+	onSortChange,
+	onToggleSortOrder,
 	onToggleSelectAll,
 	onToggleSelect,
 	onToggleFavorite,
@@ -76,11 +87,29 @@ export function FileListView({
 	onVersions,
 	onPreview,
 }: FileListViewProps) {
+	function handleHeaderSort(field: SortField) {
+		if (!onSortChange || !onToggleSortOrder) return;
+		if (sortBy === field) {
+			onToggleSortOrder();
+		} else {
+			onSortChange(field);
+		}
+	}
+
+	function renderSortArrow(field: SortField) {
+		if (sortBy !== field) return null;
+		return sortOrder === 'asc' ? (
+			<ArrowUp className="size-3 inline-block ml-1" aria-hidden="true" />
+		) : (
+			<ArrowDown className="size-3 inline-block ml-1" aria-hidden="true" />
+		);
+	}
+
 	return (
-		<div className="rounded-xl border border-border bg-card overflow-hidden">
+		<div className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
 			<Table>
 				<TableHeader>
-					<TableRow className="bg-secondary/60 hover:bg-secondary/60">
+					<TableRow className="bg-secondary/45 hover:bg-secondary/45">
 						<TableHead className="w-10">
 							<Checkbox
 								aria-label="Select all items"
@@ -88,10 +117,37 @@ export function FileListView({
 								onCheckedChange={onToggleSelectAll}
 							/>
 						</TableHead>
-						<TableHead>Name</TableHead>
+						<TableHead>
+							<button
+								type="button"
+								onClick={() => handleHeaderSort('name')}
+								className="inline-flex items-center font-medium text-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+							>
+								<span>Name</span>
+								{renderSortArrow('name')}
+							</button>
+						</TableHead>
 						<TableHead className="hidden sm:table-cell">Type</TableHead>
-						<TableHead className="hidden md:table-cell">Size</TableHead>
-						<TableHead className="hidden lg:table-cell">Modified</TableHead>
+						<TableHead className="hidden md:table-cell">
+							<button
+								type="button"
+								onClick={() => handleHeaderSort('sizeBytes')}
+								className="inline-flex items-center font-medium text-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+							>
+								<span>Size</span>
+								{renderSortArrow('sizeBytes')}
+							</button>
+						</TableHead>
+						<TableHead className="hidden lg:table-cell">
+							<button
+								type="button"
+								onClick={() => handleHeaderSort('updatedAt')}
+								className="inline-flex items-center font-medium text-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+							>
+								<span>Modified</span>
+								{renderSortArrow('updatedAt')}
+							</button>
+						</TableHead>
 						<TableHead className="w-20 text-right">
 							<span className="sr-only">Actions</span>
 						</TableHead>

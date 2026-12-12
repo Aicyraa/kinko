@@ -442,7 +442,7 @@ export function FileManagerView({ folderId }: { folderId: string | null }) {
 							<p className="text-sm text-muted-foreground">
 								Files will be uploaded directly to{' '}
 								<span className="font-medium text-foreground">
-									{listingQuery.data?.folder?.name ?? 'Vault Root'}
+									{listingQuery.data?.folder?.name ?? 'My Files'}
 								</span>
 								.
 							</p>
@@ -453,12 +453,19 @@ export function FileManagerView({ folderId }: { folderId: string | null }) {
 
 			{/* Header & Primary Actions */}
 			<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-				<div className="min-w-0 space-y-1">
-					<h1 className="text-2xl font-semibold tracking-tight truncate">
-						{listingQuery.data?.folder?.name ??
-							activeTenant?.name ??
-							'Files'}
-					</h1>
+				<div className="min-w-0 space-y-1.5">
+					<div className="flex items-baseline gap-3 min-w-0">
+						<h1 className="text-2xl font-medium tracking-[-0.025em] truncate">
+							{listingQuery.data?.folder?.name ??
+								activeTenant?.name ??
+								'My Files'}
+						</h1>
+						{!listingQuery.isLoading && (
+							<span className="hidden sm:inline-block text-xs font-mono text-muted-foreground tabular-nums shrink-0">
+								{folders.length} folders · {files.length} files
+							</span>
+						)}
+					</div>
 					<FileBreadcrumbs
 						breadcrumbs={listingQuery.data?.breadcrumbs ?? []}
 					/>
@@ -468,6 +475,7 @@ export function FileManagerView({ folderId }: { folderId: string | null }) {
 					<Button
 						type="button"
 						variant="outline"
+						size="sm"
 						onClick={() => setCreateFolderOpen(true)}
 					>
 						<FolderPlus className="size-4" aria-hidden="true" />
@@ -475,6 +483,8 @@ export function FileManagerView({ folderId }: { folderId: string | null }) {
 					</Button>
 					<Button
 						type="button"
+						variant="outline"
+						size="sm"
 						onClick={() => fileInputRef.current?.click()}
 					>
 						<Upload className="size-4" aria-hidden="true" />
@@ -576,6 +586,15 @@ export function FileManagerView({ folderId }: { folderId: string | null }) {
 				</fieldset>
 			</div>
 
+			<SelectionBar
+				count={selectedTargets.length}
+				onMove={() => setMoveTargets(selectedTargets)}
+				onDownloadZip={() => void handleDownloadSelectedZip()}
+				isZipDownloading={downloadZip.isPending}
+				onDelete={() => setDeleteTargets(selectedTargets)}
+				onClear={() => setSelectedKeys(new Set())}
+			/>
+
 			{/* States & Listing */}
 			{listingQuery.isLoading ? (
 				<FileManagerSkeleton viewMode={viewMode} />
@@ -622,6 +641,10 @@ export function FileManagerView({ folderId }: { folderId: string | null }) {
 					favoriteFileIds={favoriteFileIds}
 					favoriteFolderIds={favoriteFolderIds}
 					allSelected={allSelected}
+					sortBy={sortBy}
+					sortOrder={sortOrder}
+					onSortChange={handleSortChange}
+					onToggleSortOrder={handleToggleSortOrder}
 					onToggleSelectAll={toggleSelectAll}
 					onToggleSelect={toggleSelect}
 					onToggleFavorite={(type, id, isFav) =>
@@ -637,15 +660,6 @@ export function FileManagerView({ folderId }: { folderId: string | null }) {
 					onPreview={setPreviewFile}
 				/>
 			)}
-
-			<SelectionBar
-				count={selectedTargets.length}
-				onMove={() => setMoveTargets(selectedTargets)}
-				onDownloadZip={() => void handleDownloadSelectedZip()}
-				isZipDownloading={downloadZip.isPending}
-				onDelete={() => setDeleteTargets(selectedTargets)}
-				onClear={() => setSelectedKeys(new Set())}
-			/>
 
 			<CreateFolderDialog
 				open={createFolderOpen}

@@ -10,7 +10,7 @@ export function FileBreadcrumbs({ breadcrumbs }: FileBreadcrumbsProps) {
 	return (
 		<nav
 			aria-label="Folder breadcrumbs"
-			className="flex items-center gap-1.5 text-sm min-w-0 overflow-x-auto py-1"
+			className="flex items-center gap-1 text-xs sm:text-sm min-w-0 overflow-x-auto py-0.5"
 		>
 			<Link
 				to="/files"
@@ -21,15 +21,15 @@ export function FileBreadcrumbs({ breadcrumbs }: FileBreadcrumbsProps) {
 				}`}
 			>
 				<Home className="size-3.5" aria-hidden="true" />
-				<span>Vault Root</span>
+				<span>My Files</span>
 			</Link>
 
 			{breadcrumbs.map((crumb, idx) => {
 				const isCurrent = idx === breadcrumbs.length - 1;
 				return (
-					<div key={crumb.id} className="flex items-center gap-1.5 min-w-0">
+					<div key={crumb.id} className="flex items-center gap-1 min-w-0">
 						<ChevronRight
-							className="size-3.5 text-muted-foreground shrink-0"
+							className="size-3.5 text-muted-foreground/70 shrink-0"
 							aria-hidden="true"
 						/>
 						{isCurrent ? (

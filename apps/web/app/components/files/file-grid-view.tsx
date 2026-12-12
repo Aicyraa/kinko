@@ -13,7 +13,12 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
-import { type FileItem, type FolderItem, formatBytes, formatDate } from '../../lib/api';
+import {
+	type FileItem,
+	type FolderItem,
+	formatBytes,
+	formatDate,
+} from '../../lib/api';
 import { Checkbox } from '../ui/checkbox';
 import {
 	DropdownMenu,
@@ -47,6 +52,12 @@ interface FileGridViewProps {
 	onPreview: (file: FileItem) => void;
 }
 
+function getFileExtension(fileName: string): string {
+	const parts = fileName.split('.');
+	if (parts.length < 2) return 'FILE';
+	return (parts.pop() || 'FILE').toUpperCase().slice(0, 6);
+}
+
 export function FileGridView({
 	folders,
 	files,
@@ -65,10 +76,10 @@ export function FileGridView({
 	onPreview,
 }: FileGridViewProps) {
 	return (
-		<div className="space-y-6">
+		<div className="space-y-8">
 			{folders.length > 0 && (
 				<section aria-label="Folders" className="space-y-3">
-					<h2 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+					<h2 className="text-[11px] font-mono uppercase tracking-[0.12em] text-muted-foreground">
 						Folders ({folders.length})
 					</h2>
 					<div className="grid gap-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -92,10 +103,10 @@ export function FileGridView({
 										duration: 0.22,
 										delay: Math.min(idx * 0.025, 0.2),
 									}}
-									className={`group rounded-xl border bg-card p-4 transition-colors transition-shadow hover:shadow-xs ${
+									className={`group rounded-xl border bg-card p-3.5 shadow-[var(--shadow-card)] transition-all duration-200 ${
 										isSelected
-											? 'border-primary ring-2 ring-primary/20'
-											: 'border-border hover:border-foreground/30'
+											? 'border-foreground/60 ring-2 ring-ring/20'
+											: 'border-border hover:border-foreground/25'
 									}`}
 								>
 									<div className="flex items-start justify-between gap-2">
@@ -103,11 +114,11 @@ export function FileGridView({
 											to={`/files/${folder.id}`}
 											className="flex items-center gap-3 min-w-0 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 										>
-											<div className="size-9 rounded-lg bg-secondary border border-border flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+											<div className="size-9 rounded-lg bg-secondary/70 border border-border flex items-center justify-center shrink-0 text-foreground/80 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
 												<Folder className="size-4" aria-hidden="true" />
 											</div>
 											<div className="min-w-0">
-												<div className="text-sm font-medium truncate">
+												<div className="text-sm font-medium tracking-[-0.01em] truncate">
 													{folder.name}
 												</div>
 												<div className="text-[11px] font-mono text-muted-foreground">
@@ -116,7 +127,13 @@ export function FileGridView({
 											</div>
 										</Link>
 
-										<div className="flex items-center gap-1 shrink-0">
+										<div
+											className={`flex items-center gap-1 shrink-0 transition-opacity duration-150 ${
+												isSelected || isFavorite
+													? 'opacity-100'
+													: 'opacity-55 group-hover:opacity-100 group-focus-within:opacity-100'
+											}`}
+										>
 											<motion.button
 												type="button"
 												whileTap={{ scale: 0.85 }}
@@ -195,7 +212,7 @@ export function FileGridView({
 
 			{files.length > 0 && (
 				<section aria-label="Files" className="space-y-3">
-					<h2 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+					<h2 className="text-[11px] font-mono uppercase tracking-[0.12em] text-muted-foreground">
 						Files ({files.length})
 					</h2>
 					<div className="grid gap-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -203,6 +220,7 @@ export function FileGridView({
 							const selKey = `file:${file.id}`;
 							const isSelected = selectedKeys.has(selKey);
 							const isFavorite = favoriteFileIds.has(file.id);
+							const ext = getFileExtension(file.name);
 							const target: VaultTarget = {
 								kind: 'file',
 								id: file.id,
@@ -219,22 +237,45 @@ export function FileGridView({
 										duration: 0.22,
 										delay: Math.min(idx * 0.025, 0.2),
 									}}
-									className={`group rounded-xl border bg-card p-4 flex flex-col justify-between gap-4 transition-colors transition-shadow hover:shadow-xs ${
+									className={`group rounded-xl border bg-card overflow-hidden flex flex-col shadow-[var(--shadow-card)] transition-all duration-200 ${
 										isSelected
-											? 'border-primary ring-2 ring-primary/20'
-											: 'border-border hover:border-foreground/30'
+											? 'border-foreground/60 ring-2 ring-ring/20'
+											: 'border-border hover:border-foreground/25'
 									}`}
 								>
-									<div className="flex items-start justify-between gap-2">
-										<div className="size-9 rounded-lg bg-secondary border border-border flex items-center justify-center shrink-0">
-											<FileTypeIcon
-												mimeType={file.mimeType}
-												fileName={file.name}
-												className="size-4"
+									{/* 16:10 visual preview stage */}
+									<div className="aspect-[16/10] bg-secondary/45 kinko-canvas-dots border-b border-border relative flex items-center justify-center overflow-hidden">
+										<FileTypeIcon
+											mimeType={file.mimeType}
+											fileName={file.name}
+											className="size-8 text-foreground/70 group-hover:scale-105 group-hover:text-foreground transition-all duration-200"
+										/>
+
+										<span className="absolute bottom-2.5 left-2.5 inline-flex items-center rounded border border-border bg-card/85 backdrop-blur-xs px-1.5 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase text-muted-foreground">
+											{ext}
+										</span>
+
+										<div
+											className={`absolute top-2.5 left-2.5 transition-opacity duration-150 ${
+												isSelected
+													? 'opacity-100'
+													: 'opacity-60 group-hover:opacity-100 group-focus-within:opacity-100'
+											}`}
+										>
+											<Checkbox
+												aria-label={`Select ${file.name}`}
+												checked={isSelected}
+												onCheckedChange={() => onToggleSelect(selKey)}
 											/>
 										</div>
 
-										<div className="flex items-center gap-1 shrink-0">
+										<div
+											className={`absolute top-2 right-2 flex items-center gap-0.5 transition-opacity duration-150 ${
+												isFavorite
+													? 'opacity-100'
+													: 'opacity-60 group-hover:opacity-100 group-focus-within:opacity-100'
+											}`}
+										>
 											<motion.button
 												type="button"
 												whileTap={{ scale: 0.85 }}
@@ -246,27 +287,22 @@ export function FileGridView({
 												onClick={() =>
 													onToggleFavorite('FILE', file.id, isFavorite)
 												}
-												className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+												className="p-1.5 rounded-md bg-card/75 backdrop-blur-xs text-muted-foreground hover:text-foreground hover:bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 											>
 												<Star
 													className={`size-3.5 ${isFavorite ? 'fill-current text-foreground' : ''}`}
 													aria-hidden="true"
 												/>
 											</motion.button>
-											<Checkbox
-												aria-label={`Select ${file.name}`}
-												checked={isSelected}
-												onCheckedChange={() => onToggleSelect(selKey)}
-											/>
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<button
 														type="button"
 														aria-label={`Actions for ${file.name}`}
-														className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+														className="p-1.5 rounded-md bg-card/75 backdrop-blur-xs text-muted-foreground hover:text-foreground hover:bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 													>
 														<MoreVertical
-															className="size-4"
+															className="size-3.5"
 															aria-hidden="true"
 														/>
 													</button>
@@ -317,12 +353,13 @@ export function FileGridView({
 										</div>
 									</div>
 
-									<div className="space-y-1 min-w-0">
+									{/* 2-line footer */}
+									<div className="px-3.5 py-3 space-y-1 min-w-0">
 										<button
 											type="button"
 											onClick={() => onPreview(file)}
 											title={file.name}
-											className="w-full text-left text-sm font-medium truncate hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+											className="w-full text-left text-sm font-medium tracking-[-0.01em] truncate hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
 										>
 											{file.name}
 										</button>

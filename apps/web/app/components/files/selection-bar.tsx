@@ -1,4 +1,4 @@
-import { FolderInput, FolderArchive, Trash2, X } from 'lucide-react';
+import { FolderArchive, FolderInput, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Button } from '../ui/button';
 
@@ -25,60 +25,53 @@ export function SelectionBar({
 				<motion.div
 					role="region"
 					aria-label="Bulk selection actions"
-					initial={{ opacity: 0, y: 24, scale: 0.97 }}
-					animate={{ opacity: 1, y: 0, scale: 1 }}
-					exit={{ opacity: 0, y: 24, scale: 0.97 }}
-					transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-					className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 sm:gap-3 rounded-full bg-primary text-primary-foreground px-4 py-2 shadow-xl border border-primary-foreground/10"
+					initial={{ opacity: 0, y: -6 }}
+					animate={{ opacity: 1, y: 0 }}
+					exit={{ opacity: 0, y: -6 }}
+					transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+					className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2"
 				>
-					<span className="text-xs font-mono tabular-nums font-medium px-1">
+					<span className="text-xs font-mono tabular-nums font-medium text-foreground">
 						{count} selected
 					</span>
 
-					<div className="h-4 w-px bg-primary-foreground/20" />
+					<div className="flex flex-wrap items-center gap-1.5">
+						<Button
+							type="button"
+							variant="outline"
+							size="xs"
+							disabled={isZipDownloading}
+							onClick={onDownloadZip}
+						>
+							<FolderArchive className="size-3.5" aria-hidden="true" />
+							<span>{isZipDownloading ? 'Zipping…' : 'Download ZIP'}</span>
+						</Button>
 
-					<Button
-						type="button"
-						variant="ghost"
-						size="xs"
-						disabled={isZipDownloading}
-						onClick={onDownloadZip}
-						className="text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
-					>
-						<FolderArchive className="size-3.5" aria-hidden="true" />
-						<span>{isZipDownloading ? 'Zipping…' : 'Download ZIP'}</span>
-					</Button>
+						<Button type="button" variant="outline" size="xs" onClick={onMove}>
+							<FolderInput className="size-3.5" aria-hidden="true" />
+							<span>Move</span>
+						</Button>
 
-					<Button
-						type="button"
-						variant="ghost"
-						size="xs"
-						onClick={onMove}
-						className="text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
-					>
-						<FolderInput className="size-3.5" aria-hidden="true" />
-						<span>Move</span>
-					</Button>
+						<Button
+							type="button"
+							variant="outline"
+							size="xs"
+							onClick={onDelete}
+							className="text-destructive hover:text-destructive"
+						>
+							<Trash2 className="size-3.5" aria-hidden="true" />
+							<span>Delete</span>
+						</Button>
 
-					<Button
-						type="button"
-						variant="ghost"
-						size="xs"
-						onClick={onDelete}
-						className="text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
-					>
-						<Trash2 className="size-3.5" aria-hidden="true" />
-						<span>Delete</span>
-					</Button>
-
-					<button
-						type="button"
-						aria-label="Clear selection"
-						onClick={onClear}
-						className="p-1 rounded-full text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
-					>
-						<X className="size-3.5" aria-hidden="true" />
-					</button>
+						<button
+							type="button"
+							aria-label="Clear selection"
+							onClick={onClear}
+							className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						>
+							<X className="size-3.5" aria-hidden="true" />
+						</button>
+					</div>
 				</motion.div>
 			)}
 		</AnimatePresence>

@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router';
 import { AuthForm } from '../components/auth/auth-form';
 import { AuthShell } from '../components/auth/auth-shell';
+import { OrbitalLoader } from '../components/ui/orbital-loader';
 import { useSession } from '../hooks/use-auth';
 import type { Route } from './+types/home';
 
@@ -19,11 +20,8 @@ export default function Home() {
 
 	if (isLoading) {
 		return (
-			<main className="min-h-screen bg-background kinko-canvas-dots flex items-center justify-center p-6">
-				<div className="flex items-center gap-3 text-sm text-muted-foreground">
-					<div className="size-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-					<span>Restoring session…</span>
-				</div>
+			<main className="min-h-screen bg-background flex items-center justify-center p-6">
+				<OrbitalLoader label="Restoring session…" />
 			</main>
 		);
 	}

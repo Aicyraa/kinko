@@ -112,11 +112,18 @@ export function AppShell({ session, children }: AppShellProps) {
 	const createFolder = useCreateFolder(activeTenant?.id);
 
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
+	const [mounted, setMounted] = useState(false);
 	const [paletteOpen, setPaletteOpen] = useState(false);
 	const [createDialogOpen, setCreateDialogOpen] = useState(false);
 	const [workspaceName, setWorkspaceName] = useState('');
 	const [newFolderOpen, setNewFolderOpen] = useState(false);
 	const [newFolderName, setNewFolderName] = useState('');
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	const isDark = mounted && resolvedTheme === 'dark';
 
 	const workspaceInputId = useId();
 	const folderInputId = useId();
@@ -241,7 +248,7 @@ export function AppShell({ session, children }: AppShellProps) {
 							<path d="M12 6v2.8M12 15.2V18M6 12h2.8M15.2 12H18" />
 						</svg>
 					</div>
-					<span translate="no" className="font-semibold tracking-tight text-sm">
+					<span translate="no" className="font-medium tracking-[-0.015em] text-sm">
 						Kinko
 					</span>
 				</div>
@@ -318,14 +325,20 @@ export function AppShell({ session, children }: AppShellProps) {
 												stiffness: 420,
 												damping: 34,
 											}}
-											className="absolute inset-0 rounded-lg bg-card dark:bg-accent border border-border/80 shadow-[var(--shadow-card)]"
+											className="absolute inset-0 rounded-lg bg-card dark:bg-accent border border-border shadow-[var(--shadow-card)]"
 										/>
 									)}
 									<Icon
 										className="size-4 relative z-10 shrink-0"
 										aria-hidden="true"
 									/>
-									<span className="relative z-10">{label}</span>
+									<span className="relative z-10 flex-1">{label}</span>
+									{isActive && (
+										<span
+											aria-hidden="true"
+											className="relative z-10 size-1.5 rounded-full bg-foreground"
+										/>
+									)}
 								</>
 							)}
 						</NavLink>
@@ -439,7 +452,7 @@ export function AppShell({ session, children }: AppShellProps) {
 
 			{/* Main Content */}
 			<div className="flex-1 min-w-0 flex flex-col">
-				<header className="h-14 border-b border-border/80 bg-background/85 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
+				<header className="h-14 border-b border-border bg-background/80 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
 					{/* Left: Mobile menu + route context */}
 					<div className="flex items-center gap-2.5 min-w-0 shrink-0">
 						<button
@@ -512,12 +525,10 @@ export function AppShell({ session, children }: AppShellProps) {
 						<button
 							type="button"
 							aria-label="Toggle theme"
-							onClick={() =>
-								setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
-							}
+							onClick={() => setTheme(isDark ? 'light' : 'dark')}
 							className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						>
-							{resolvedTheme === 'dark' ? (
+							{isDark ? (
 								<Sun className="size-4" aria-hidden="true" />
 							) : (
 								<Moon className="size-4" aria-hidden="true" />

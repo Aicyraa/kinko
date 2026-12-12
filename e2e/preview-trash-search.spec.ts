@@ -49,7 +49,7 @@ test.describe('Kinko Inline Previews, Trash & Search (#44-#54)', () => {
 		// 3. Text/Code Preview (#46)
 		await page
 			.getByRole('navigation', { name: 'Folder breadcrumbs' })
-			.getByRole('link', { name: 'Vault Root' })
+			.getByRole('link', { name: 'My Files' })
 			.click();
 		await expect(page).toHaveURL(/\/files$/);
 		await page.getByRole('link', { name: /02 Engineering Specs/ }).click();
@@ -64,7 +64,7 @@ test.describe('Kinko Inline Previews, Trash & Search (#44-#54)', () => {
 		// 4. Audio Preview (#47)
 		await page
 			.getByRole('navigation', { name: 'Folder breadcrumbs' })
-			.getByRole('link', { name: 'Vault Root' })
+			.getByRole('link', { name: 'My Files' })
 			.click();
 		await expect(page).toHaveURL(/\/files$/);
 		await page.getByRole('link', { name: /03 Media Assets/ }).click();

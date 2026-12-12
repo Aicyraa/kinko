@@ -10,10 +10,10 @@ interface RecentFilesCardProps {
 
 export function RecentFilesCard({ files, onPreview }: RecentFilesCardProps) {
 	return (
-		<section className="rounded-xl border border-border bg-card p-6 space-y-4">
+		<section className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-[var(--shadow-card)]">
 			<div className="flex items-center justify-between gap-2">
 				<div>
-					<h2 className="text-sm font-semibold tracking-tight">Recent Files</h2>
+					<h2 className="text-sm font-medium tracking-tight">Recent Files</h2>
 					<p className="text-xs text-muted-foreground mt-0.5">
 						Latest uploads in this workspace
 					</p>
@@ -38,16 +38,14 @@ export function RecentFilesCard({ files, onPreview }: RecentFilesCardProps) {
 							<button
 								type="button"
 								onClick={() => onPreview(file)}
-								className="w-full flex items-center justify-between gap-3 text-left rounded-lg p-1.5 -mx-1.5 hover:bg-secondary/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+								className="w-full flex items-center justify-between gap-3 text-left rounded-lg p-1.5 -mx-1.5 hover:bg-secondary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 							>
 								<div className="flex items-center gap-3 min-w-0">
-									<div className="size-8 rounded-md bg-secondary border border-border flex items-center justify-center shrink-0">
-										<FileTypeIcon
-											mimeType={file.mimeType}
-											fileName={file.name}
-											className="size-4"
-										/>
-									</div>
+									<FileTypeIcon
+										mimeType={file.mimeType}
+										fileName={file.name}
+										className="size-4 text-muted-foreground shrink-0"
+									/>
 									<div className="min-w-0">
 										<p className="text-sm font-medium truncate">{file.name}</p>
 										<p className="text-[11px] font-mono text-muted-foreground tabular-nums">

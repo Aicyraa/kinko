@@ -3,7 +3,6 @@ import {
 	CheckCircle2,
 	ChevronDown,
 	ChevronUp,
-	Loader2,
 	RotateCcw,
 	X,
 } from 'lucide-react';
@@ -12,6 +11,7 @@ import { useState } from 'react';
 import { useUploadQueue } from '../../hooks/use-upload-queue';
 import { formatBytes } from '../../lib/api';
 import { Button } from '../ui/button';
+import { OrbitalLoader } from '../ui/orbital-loader';
 
 export function UploadQueueDrawer() {
 	const { tasks, retryTask, cancelTask, dismissTask, clearCompleted } =
@@ -34,7 +34,7 @@ export function UploadQueueDrawer() {
 				animate={{ opacity: 1, y: 0, scale: 1 }}
 				exit={{ opacity: 0, y: 20, scale: 0.98 }}
 				transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-				className="fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-border bg-card shadow-lg overflow-hidden"
+				className="fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-border bg-card shadow-[var(--shadow-elevated)] overflow-hidden"
 			>
 				<div className="flex items-center justify-between gap-2 px-4 py-3 bg-secondary border-b border-border">
 					<div className="min-w-0">
@@ -101,10 +101,7 @@ export function UploadQueueDrawer() {
 									<div className="flex items-center gap-1 shrink-0">
 										{task.status === 'uploading' || task.status === 'verifying' ? (
 											<>
-												<Loader2
-													className="size-3.5 animate-spin text-muted-foreground"
-													aria-hidden="true"
-												/>
+												<OrbitalLoader size="sm" />
 												{task.status === 'uploading' && (
 													<button
 														type="button"

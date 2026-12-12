@@ -36,7 +36,10 @@ test.describe('Kinko Phase 6 Advanced Features (#63-#70)', () => {
 		).toBeVisible({ timeout: 10_000 });
 
 		// Return to My Files
-		await page.getByRole('link', { name: 'My Files' }).click();
+		await page
+			.getByRole('navigation', { name: 'Primary navigation' })
+			.getByRole('link', { name: 'My Files' })
+			.click();
 		await expect(page).toHaveURL(/\/files$/, { timeout: 15_000 });
 
 		// 3. Share Links (#65) & Permissions (#66)
@@ -130,13 +133,14 @@ test.describe('Kinko Phase 6 Advanced Features (#63-#70)', () => {
 		await expect(verDialog.getByText('v1', { exact: true })).toBeVisible();
 		await verDialog.getByRole('button', { name: 'Close' }).click();
 
-		// 6. Audit Log (#64): visit /settings and verify Workspace Audit Log renders
+		// 6. Audit Log (#64): visit /settings -> Activity tab and verify Workspace Activity renders
 		await page.getByRole('link', { name: 'Settings' }).click();
 		await expect(page).toHaveURL(/\/settings/, { timeout: 15_000 });
+		await page.getByRole('tab', { name: 'Activity' }).click();
 		await expect(
-			page.getByRole('heading', { name: 'Workspace Audit Log' }),
+			page.getByRole('heading', { name: 'Workspace Activity' }),
 		).toBeVisible({ timeout: 15_000 });
-		await expect(page.getByText('FILE_SHARED').first()).toBeVisible({
+		await expect(page.getByText('Shared file').first()).toBeVisible({
 			timeout: 10_000,
 		});
 

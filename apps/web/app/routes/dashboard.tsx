@@ -55,12 +55,9 @@ export default function DashboardPage() {
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.22 }}
 			>
-				<h1 className="text-2xl font-semibold tracking-tight">
+				<h1 className="text-2xl font-medium tracking-[-0.025em]">
 					{activeTenant?.name ?? 'Workspace'} Overview
 				</h1>
-				<p className="text-sm text-muted-foreground mt-1">
-					Real-time storage utilization, file breakdown, and workspace activity.
-				</p>
 			</motion.div>
 
 			{isLoading ? (
@@ -115,6 +112,14 @@ export default function DashboardPage() {
 					/>
 
 					<div className="grid gap-6 lg:grid-cols-2">
+						<RecentFilesCard
+							files={overview.data.recentFiles}
+							onPreview={setPreviewFile}
+						/>
+						<RecentActivityCard items={activities.data?.items ?? []} />
+					</div>
+
+					<div className="grid gap-6 lg:grid-cols-2">
 						<StorageUsageChart
 							points={storageHistory.data?.points ?? []}
 							days={days}
@@ -124,14 +129,6 @@ export default function DashboardPage() {
 							distribution={fileTypes.data?.distribution ?? []}
 							totalFiles={fileTypes.data?.totalFiles ?? 0}
 						/>
-					</div>
-
-					<div className="grid gap-6 lg:grid-cols-2">
-						<RecentFilesCard
-							files={overview.data.recentFiles}
-							onPreview={setPreviewFile}
-						/>
-						<RecentActivityCard items={activities.data?.items ?? []} />
 					</div>
 				</>
 			)}

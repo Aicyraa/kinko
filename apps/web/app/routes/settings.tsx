@@ -4,9 +4,8 @@ import {
 	Check,
 	ChevronLeft,
 	ChevronRight,
-	FolderLock,
+	Folder,
 	Plus,
-	Shield,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type FormEvent, useId, useState } from 'react';
@@ -42,6 +41,7 @@ import {
 	useSession,
 	useSetDefaultTenant,
 } from '../hooks/use-auth';
+import { formatActivityAction } from '../lib/activity-labels';
 import {
 	ApiError,
 	api,
@@ -55,12 +55,33 @@ export function meta(_: Route.MetaArgs) {
 	return [{ title: 'Settings — Kinko' }];
 }
 
+type SettingsTab = 'general' | 'workspaces' | 'activity' | 'account';
+
+const SETTINGS_TABS: Array<{ id: SettingsTab; label: string }> = [
+	{ id: 'general', label: 'General' },
+	{ id: 'workspaces', label: 'Workspaces' },
+	{ id: 'activity', label: 'Activity' },
+	{ id: 'account', label: 'Account' },
+];
+
+const AUDIT_FILTER_ACTIONS: Exclude<ActivityActionFilter, 'ALL'>[] = [
+	'FILE_UPLOADED',
+	'FILE_DOWNLOADED',
+	'FILE_SHARED',
+	'FILE_SHARE_REVOKED',
+	'FILE_PERMISSION_UPDATED',
+	'FILE_VERSION_CREATED',
+	'FILE_DELETED',
+	'FILE_RESTORED',
+];
+
 export default function SettingsPage() {
 	const { data: session } = useSession();
 	const queryClient = useQueryClient();
 	const createTenant = useCreateTenant();
 	const setDefaultTenant = useSetDefaultTenant();
 
+	const [activeTab, setActiveTab] = useState<SettingsTab>('general');
 	const [createOpen, setCreateOpen] = useState(false);
 	const [newName, setNewName] = useState('');
 	const [renameValue, setRenameValue] = useState('');
@@ -133,25 +154,18 @@ export default function SettingsPage() {
 	}
 
 	return (
-		<div className="p-6 sm:p-8 max-w-5xl mx-auto space-y-8">
+		<div className="p-6 sm:p-8 max-w-5xl mx-auto space-y-6">
 			<motion.div
 				initial={{ opacity: 0, y: 8 }}
 				animate={{ opacity: 1, y: 0 }}
-				transition={{ duration: 0.25 }}
+				transition={{ duration: 0.22 }}
 				className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
 			>
-				<div>
-					<h1 className="text-2xl font-semibold tracking-tight">
-						Workspace &amp; Account Settings
-					</h1>
-					<p className="text-sm text-muted-foreground mt-1">
-						Manage your tenant-isolated vaults, quotas, and profile.
-					</p>
-				</div>
+				<h1 className="text-2xl font-medium tracking-[-0.025em]">Settings</h1>
 
 				<Dialog open={createOpen} onOpenChange={setCreateOpen}>
 					<DialogTrigger asChild>
-						<Button>
+						<Button size="sm">
 							<Plus className="size-4" aria-hidden="true" />
 							<span>New Workspace</span>
 						</Button>
@@ -160,8 +174,8 @@ export default function SettingsPage() {
 						<DialogHeader>
 							<DialogTitle>Create Workspace</DialogTitle>
 							<DialogDescription>
-								Provision a new tenant-isolated vault with its own 1&nbsp;GB
-								storage quota.
+								Create a separate workspace with its own 1&nbsp;GB storage
+								limit.
 							</DialogDescription>
 						</DialogHeader>
 						<form onSubmit={handleCreate} className="space-y-4">
@@ -171,7 +185,7 @@ export default function SettingsPage() {
 									id={newNameId}
 									value={newName}
 									onChange={(e) => setNewName(e.target.value)}
-									placeholder="Acme Design Archive…"
+									placeholder="Design Studio"
 									required
 								/>
 							</div>
@@ -192,14 +206,53 @@ export default function SettingsPage() {
 				</Dialog>
 			</motion.div>
 
-			{activeTenant && (
-				<section className="rounded-xl border border-border bg-card p-6 space-y-4">
+			{/* Tab navigation */}
+			<div
+				role="tablist"
+				aria-label="Settings sections"
+				className="inline-flex flex-wrap items-center rounded-lg bg-secondary p-1 border border-border"
+			>
+				{SETTINGS_TABS.map((tab) => {
+					const isSelected = activeTab === tab.id;
+					return (
+						<button
+							key={tab.id}
+							type="button"
+							role="tab"
+							aria-selected={isSelected}
+							onClick={() => setActiveTab(tab.id)}
+							className="relative px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						>
+							{isSelected && (
+								<motion.span
+									layoutId="settings-tab-pill"
+									transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+									className="absolute inset-0 rounded-md bg-card shadow-[var(--shadow-card)] border border-border"
+								/>
+							)}
+							<span
+								className={`relative z-10 ${
+									isSelected ? 'text-foreground' : 'text-muted-foreground'
+								}`}
+							>
+								{tab.label}
+							</span>
+						</button>
+					);
+				})}
+			</div>
+
+			{activeTab === 'general' && activeTenant && (
+				<section className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-[var(--shadow-card)]">
 					<div>
-						<h2 className="text-base font-semibold tracking-tight">
+						<h2 className="text-base font-medium tracking-tight">
 							Active Workspace
 						</h2>
 						<p className="text-xs text-muted-foreground mt-0.5">
-							Currently selected: <span className="font-medium text-foreground">{activeTenant.name}</span>
+							Currently selected:{' '}
+							<span className="font-medium text-foreground">
+								{activeTenant.name}
+							</span>
 						</p>
 					</div>
 					<form
@@ -217,92 +270,101 @@ export default function SettingsPage() {
 								placeholder={activeTenant.name}
 							/>
 						</div>
-						<Button type="submit" variant="outline" disabled={renaming || !renameValue.trim()}>
+						<Button
+							type="submit"
+							variant="outline"
+							disabled={renaming || !renameValue.trim()}
+						>
 							{renaming ? 'Saving…' : 'Rename'}
 						</Button>
 					</form>
 				</section>
 			)}
 
-			<section className="space-y-4">
-				<h2 className="text-base font-semibold tracking-tight">
-					All Workspaces
-				</h2>
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{session.tenants.map((tenant) => {
-						const isActive = tenant.id === activeTenant?.id;
-						const used = tenant.analytics?.storageUsedBytes ?? 0;
+			{activeTab === 'workspaces' && (
+				<section className="space-y-4">
+					<h2 className="text-base font-medium tracking-tight">
+						All Workspaces
+					</h2>
+					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						{session.tenants.map((tenant) => {
+							const isActive = tenant.id === activeTenant?.id;
+							const used = tenant.analytics?.storageUsedBytes ?? 0;
 
-						return (
-							<article
-								key={tenant.id}
-								className={`rounded-xl border bg-card p-5 flex flex-col justify-between gap-4 transition-colors ${
-									isActive ? 'border-primary' : 'border-border'
-								}`}
-							>
-								<div className="space-y-3">
-									<div className="flex items-start justify-between gap-2">
-										<div className="size-9 rounded-lg bg-secondary border border-border flex items-center justify-center">
-											<FolderLock className="size-4" aria-hidden="true" />
+							return (
+								<article
+									key={tenant.id}
+									className={`rounded-xl border bg-card p-5 flex flex-col justify-between gap-4 shadow-[var(--shadow-card)] transition-colors ${
+										isActive ? 'border-foreground/50' : 'border-border'
+									}`}
+								>
+									<div className="space-y-3">
+										<div className="flex items-start justify-between gap-2">
+											<Folder
+												className="size-4 text-muted-foreground"
+												aria-hidden="true"
+											/>
+											<div className="flex items-center gap-1.5">
+												<Badge
+													variant="secondary"
+													className="font-mono text-[10px]"
+												>
+													{tenant.role}
+												</Badge>
+												{isActive && (
+													<Badge className="font-mono text-[10px]">
+														Active
+													</Badge>
+												)}
+											</div>
 										</div>
-										<div className="flex items-center gap-1.5">
-											<Badge variant="secondary" className="font-mono text-[10px]">
-												{tenant.role}
-											</Badge>
-											{isActive && (
-												<Badge className="font-mono text-[10px]">Active</Badge>
-											)}
+
+										<div>
+											<h3 className="font-medium tracking-tight truncate">
+												{tenant.name}
+											</h3>
+											<p className="text-xs text-muted-foreground font-mono mt-1 tabular-nums">
+												{formatBytes(used)} /{' '}
+												{formatBytes(tenant.storageQuotaBytes)}
+											</p>
 										</div>
 									</div>
 
-									<div>
-										<h3 className="font-semibold tracking-tight truncate">
-											{tenant.name}
-										</h3>
-										<p className="text-xs text-muted-foreground font-mono mt-1 tabular-nums">
-											{formatBytes(used)} / {formatBytes(tenant.storageQuotaBytes)}
-										</p>
+									<div className="pt-3 border-t border-border flex items-center justify-end gap-2">
+										{isActive ? (
+											<span className="inline-flex items-center gap-1 text-xs font-medium">
+												<Check className="size-3.5" aria-hidden="true" />
+												Default
+											</span>
+										) : (
+											<Button
+												variant="outline"
+												size="xs"
+												disabled={setDefaultTenant.isPending}
+												onClick={() => handleSwitch(tenant.id, tenant.name)}
+											>
+												Set Active
+											</Button>
+										)}
 									</div>
-								</div>
+								</article>
+							);
+						})}
+					</div>
+				</section>
+			)}
 
-								<div className="pt-3 border-t border-border flex items-center justify-between gap-2">
-									<span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-mono">
-										<Shield className="size-3.5" aria-hidden="true" />
-										Isolated
-									</span>
-									{isActive ? (
-										<span className="inline-flex items-center gap-1 text-xs font-medium">
-											<Check className="size-3.5" aria-hidden="true" />
-											Default
-										</span>
-									) : (
-										<Button
-											variant="outline"
-											size="xs"
-											disabled={setDefaultTenant.isPending}
-											onClick={() => handleSwitch(tenant.id, tenant.name)}
-										>
-											Set Active
-										</Button>
-									)}
-								</div>
-							</article>
-						);
-					})}
-				</div>
-			</section>
-
-			{activeTenant && (
-				<section className="rounded-xl border border-border bg-card p-6 space-y-4">
+			{activeTab === 'activity' && activeTenant && (
+				<section className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-[var(--shadow-card)]">
 					<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 						<div>
-							<h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
+							<h2 className="text-base font-medium tracking-tight flex items-center gap-2">
 								<Activity className="size-4" aria-hidden="true" />
-								<span>Workspace Audit Log</span>
+								<span>Workspace Activity</span>
 							</h2>
 							<p className="text-xs text-muted-foreground mt-0.5">
-								Security-relevant uploads, downloads, shares, permission
-								changes, and deletions for {activeTenant.name}.
+								Recent uploads, downloads, shares, and changes in{' '}
+								{activeTenant.name}.
 							</p>
 						</div>
 
@@ -314,27 +376,18 @@ export default function SettingsPage() {
 							}}
 						>
 							<SelectTrigger
-								aria-label="Filter audit log by action"
+								aria-label="Filter activity by action"
 								className="w-52 h-8 text-xs"
 							>
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
 								<SelectItem value="ALL">All Actions</SelectItem>
-								<SelectItem value="FILE_UPLOADED">FILE_UPLOADED</SelectItem>
-								<SelectItem value="FILE_DOWNLOADED">FILE_DOWNLOADED</SelectItem>
-								<SelectItem value="FILE_SHARED">FILE_SHARED</SelectItem>
-								<SelectItem value="FILE_SHARE_REVOKED">
-									FILE_SHARE_REVOKED
-								</SelectItem>
-								<SelectItem value="FILE_PERMISSION_UPDATED">
-									FILE_PERMISSION_UPDATED
-								</SelectItem>
-								<SelectItem value="FILE_VERSION_CREATED">
-									FILE_VERSION_CREATED
-								</SelectItem>
-								<SelectItem value="FILE_DELETED">FILE_DELETED</SelectItem>
-								<SelectItem value="FILE_RESTORED">FILE_RESTORED</SelectItem>
+								{AUDIT_FILTER_ACTIONS.map((act) => (
+									<SelectItem key={act} value={act}>
+										{formatActivityAction(act)}
+									</SelectItem>
+								))}
 							</SelectContent>
 						</Select>
 					</div>
@@ -342,24 +395,24 @@ export default function SettingsPage() {
 					<div className="space-y-2">
 						{auditQuery.isLoading ? (
 							<div className="text-xs text-muted-foreground py-6 text-center">
-								Loading audit log…
+								Loading activity…
 							</div>
 						) : (auditQuery.data?.items.length ?? 0) === 0 ? (
 							<div className="text-xs text-muted-foreground py-6 text-center border border-dashed border-border rounded-lg">
-								No audit events match this filter.
+								No activity matches this filter.
 							</div>
 						) : (
 							auditQuery.data?.items.map((item) => (
 								<div
 									key={item.id}
-									className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-border bg-secondary/20 px-3.5 py-2.5 text-xs"
+									className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-border bg-secondary/25 px-3.5 py-2.5 text-xs"
 								>
 									<div className="flex items-center gap-2.5 min-w-0">
 										<Badge
 											variant="secondary"
-											className="font-mono text-[10px] shrink-0"
+											className="text-[11px] font-medium shrink-0"
 										>
-											{item.action}
+											{formatActivityAction(item.action)}
 										</Badge>
 										<span className="font-medium truncate">
 											{item.targetName ?? item.targetType}
@@ -367,7 +420,7 @@ export default function SettingsPage() {
 									</div>
 									<div className="flex items-center gap-3 text-[11px] font-mono text-muted-foreground shrink-0">
 										<span>
-											{item.actorName || item.actorEmail || 'Public / System'}
+											{item.actorName || item.actorEmail || 'Public link'}
 										</span>
 										<span>{formatDate(item.createdAt)}</span>
 									</div>
@@ -406,6 +459,27 @@ export default function SettingsPage() {
 							</div>
 						</div>
 					)}
+				</section>
+			)}
+
+			{activeTab === 'account' && (
+				<section className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-[var(--shadow-card)]">
+					<div>
+						<h2 className="text-base font-medium tracking-tight">Account</h2>
+						<p className="text-xs text-muted-foreground mt-0.5">
+							Your signed-in profile details.
+						</p>
+					</div>
+					<dl className="grid gap-4 sm:grid-cols-2 max-w-lg text-sm">
+						<div>
+							<dt className="text-xs text-muted-foreground">Full Name</dt>
+							<dd className="font-medium mt-0.5">{session.user.name}</dd>
+						</div>
+						<div>
+							<dt className="text-xs text-muted-foreground">Email Address</dt>
+							<dd className="font-mono text-xs mt-1">{session.user.email}</dd>
+						</div>
+					</dl>
 				</section>
 			)}
 		</div>

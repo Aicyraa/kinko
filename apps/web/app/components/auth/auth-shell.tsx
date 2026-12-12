@@ -1,8 +1,9 @@
 import { Moon, Sun } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTheme } from 'next-themes';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { ParticleCanvas } from '../ui/particle-canvas';
 
 interface AuthShellProps {
 	children: ReactNode;
@@ -10,17 +11,53 @@ interface AuthShellProps {
 
 export function AuthShell({ children }: AuthShellProps) {
 	const { resolvedTheme, setTheme } = useTheme();
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	const isDark = mounted && resolvedTheme === 'dark';
 
 	return (
-		<div className="min-h-screen bg-background kinko-canvas-dots text-foreground flex flex-col">
-			<header className="flex items-center justify-end px-5 py-4">
+		<div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-x-hidden">
+			<ParticleCanvas />
+
+			<header className="relative z-10 flex items-center justify-between px-6 py-5">
+				<Link
+					to="/"
+					className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+				>
+					<div className="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-[var(--shadow-card)]">
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="1.9"
+							aria-hidden="true"
+						>
+							<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
+							<circle cx="12" cy="12" r="3.2" />
+							<path d="M12 6v2.8M12 15.2V18M6 12h2.8M15.2 12H18" />
+						</svg>
+					</div>
+					<span
+						translate="no"
+						className="text-base font-medium tracking-[-0.015em]"
+					>
+						Kinko
+					</span>
+				</Link>
+
 				<button
 					type="button"
 					aria-label="Toggle theme"
-					onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-					className="p-2 rounded-lg border border-border/80 bg-card text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors shadow-[var(--shadow-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					onClick={() => setTheme(isDark ? 'light' : 'dark')}
+					className="p-2 rounded-lg border border-border bg-card/80 backdrop-blur-sm text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors shadow-[var(--shadow-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
-					{resolvedTheme === 'dark' ? (
+					{isDark ? (
 						<Sun className="size-4" aria-hidden="true" />
 					) : (
 						<Moon className="size-4" aria-hidden="true" />
@@ -28,39 +65,15 @@ export function AuthShell({ children }: AuthShellProps) {
 				</button>
 			</header>
 
-			<main className="flex-1 flex flex-col items-center justify-center px-4 pb-12 pt-4">
+			<main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-16 pt-4">
 				<motion.div
-					initial={{ opacity: 0, y: 8 }}
+					initial={{ opacity: 0, y: 12 }}
 					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-					className="flex items-center gap-2.5 mb-7"
+					transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+					className="w-full max-w-[400px]"
 				>
-					<Link
-						to="/"
-						className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
-					>
-						<div className="size-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-[var(--shadow-card)]">
-							<svg
-								width="18"
-								height="18"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="1.9"
-								aria-hidden="true"
-							>
-								<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
-								<circle cx="12" cy="12" r="3.2" />
-								<path d="M12 6v2.8M12 15.2V18M6 12h2.8M15.2 12H18" />
-							</svg>
-						</div>
-						<span translate="no" className="text-lg font-semibold tracking-tight">
-							Kinko
-						</span>
-					</Link>
+					{children}
 				</motion.div>
-
-				<div className="w-full max-w-[400px]">{children}</div>
 			</main>
 		</div>
 	);

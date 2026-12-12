@@ -68,7 +68,7 @@ export default function TrashPage() {
 			});
 			toast.success(
 				res.restoredToRoot
-					? `Restored "${item.name}" to Vault Root`
+					? `Restored "${item.name}" to My Files`
 					: `Restored "${item.name}"`,
 			);
 		} catch (err) {
@@ -105,10 +105,7 @@ export default function TrashPage() {
 				className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
 			>
 				<div>
-					<h1 className="text-2xl font-semibold tracking-tight">Trash</h1>
-					<p className="text-sm text-muted-foreground mt-1">
-						Restore deleted items or permanently purge them from storage.
-					</p>
+					<h1 className="text-2xl font-medium tracking-[-0.025em]">Trash</h1>
 				</div>
 				<Badge variant="secondary" className="font-mono text-xs w-fit">
 					Auto-purged after {retentionDays} days
@@ -170,7 +167,7 @@ export default function TrashPage() {
 					</p>
 				</div>
 			) : (
-				<div className="rounded-xl border border-border bg-card overflow-hidden">
+				<div className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
 					<Table>
 						<TableHeader>
 							<TableRow className="bg-secondary/60 hover:bg-secondary/60">
@@ -250,12 +247,11 @@ export default function TrashPage() {
 					<DialogHeader>
 						<DialogTitle>Delete Forever</DialogTitle>
 						<DialogDescription>
-							This will permanently remove{' '}
+							This permanently deletes{' '}
 							<span className="font-medium text-foreground">
 								&ldquo;{confirmTarget?.name}&rdquo;
 							</span>{' '}
-							and its stored object from Neon Object Storage. This action cannot
-							be undone.
+							and cannot be undone.
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>

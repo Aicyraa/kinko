@@ -70,17 +70,12 @@ export default function FavoritesPage() {
 				className="flex items-center justify-between gap-4"
 			>
 				<div>
-					<h1 className="text-2xl font-semibold tracking-tight">Favorites</h1>
-					<p className="text-sm text-muted-foreground mt-1">
-						Starred files and folders pinned for quick access in{' '}
-						<span className="font-medium text-foreground">
-							{activeTenant?.name ?? 'your vault'}
-						</span>
-						.
-					</p>
+					<h1 className="text-2xl font-medium tracking-[-0.025em]">
+						Favorites
+					</h1>
 				</div>
 				<Button asChild variant="outline" size="sm">
-					<Link to="/files">Browse Vault</Link>
+					<Link to="/files">My Files</Link>
 				</Button>
 			</motion.div>
 
@@ -106,7 +101,7 @@ export default function FavoritesPage() {
 						access.
 					</p>
 					<Button asChild variant="outline">
-						<Link to="/files">Go to Files</Link>
+						<Link to="/files">My Files</Link>
 					</Button>
 				</div>
 			) : (
@@ -123,7 +118,7 @@ export default function FavoritesPage() {
 										duration: 0.22,
 										delay: Math.min(idx * 0.03, 0.2),
 									}}
-									className="rounded-xl border border-border bg-card p-4 flex items-center justify-between gap-3 hover:border-foreground/30 transition-colors"
+									className="rounded-xl border border-border bg-card p-4 flex items-center justify-between gap-3 shadow-[var(--shadow-card)] hover:border-foreground/25 transition-colors"
 								>
 									<Link
 										to={`/files/${folder.id}`}
@@ -167,7 +162,7 @@ export default function FavoritesPage() {
 										duration: 0.22,
 										delay: Math.min(idx * 0.03, 0.2),
 									}}
-									className="rounded-xl border border-border bg-card p-4 flex flex-col justify-between gap-4 hover:border-foreground/30 transition-colors"
+									className="rounded-xl border border-border bg-card p-4 flex flex-col justify-between gap-4 shadow-[var(--shadow-card)] hover:border-foreground/25 transition-colors"
 								>
 									<div className="flex items-start justify-between gap-2">
 										<div className="size-9 rounded-lg bg-secondary border border-border flex items-center justify-center shrink-0">

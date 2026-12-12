@@ -178,16 +178,7 @@ export default function SearchPage() {
 				className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
 			>
 				<div>
-					<h1 className="text-2xl font-semibold tracking-tight">
-						Search Vault
-					</h1>
-					<p className="text-sm text-muted-foreground mt-1">
-						Filter files across{' '}
-						<span className="font-medium text-foreground">
-							{activeTenant?.name ?? 'your workspace'}
-						</span>{' '}
-						by filename, type, upload date, and size.
-					</p>
+					<h1 className="text-2xl font-medium tracking-[-0.025em]">Search</h1>
 				</div>
 
 				{hasFilters && (
@@ -201,26 +192,26 @@ export default function SearchPage() {
 			{/* Search & Filter Controls */}
 			<section
 				aria-label="Search filters"
-				className="rounded-xl border border-border bg-card p-4 space-y-4"
+				className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4 shadow-[var(--shadow-card)]"
 			>
-				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-					<div className="lg:col-span-2 space-y-1.5">
-						<Label htmlFor={qInputId}>Filename</Label>
-						<div className="relative">
-							<SearchIcon
-								className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2"
-								aria-hidden="true"
-							/>
-							<Input
-								id={qInputId}
-								value={inputQuery}
-								onChange={(e) => setInputQuery(e.target.value)}
-								placeholder="Search by filename…"
-								className="pl-9"
-							/>
-						</div>
+				<div className="space-y-1.5">
+					<Label htmlFor={qInputId}>Filename</Label>
+					<div className="relative">
+						<SearchIcon
+							className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2"
+							aria-hidden="true"
+						/>
+						<Input
+							id={qInputId}
+							value={inputQuery}
+							onChange={(e) => setInputQuery(e.target.value)}
+							placeholder="Search by filename…"
+							className="pl-9"
+						/>
 					</div>
+				</div>
 
+				<div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
 					<div className="space-y-1.5">
 						<Label>File Type</Label>
 						<Select
@@ -259,25 +250,24 @@ export default function SearchPage() {
 						</Select>
 					</div>
 
-					<div className="grid grid-cols-2 gap-2">
-						<div className="space-y-1.5">
-							<Label htmlFor={fromInputId}>From</Label>
-							<Input
-								id={fromInputId}
-								type="date"
-								value={dateFrom}
-								onChange={(e) => updateFilter('from', e.target.value)}
-							/>
-						</div>
-						<div className="space-y-1.5">
-							<Label htmlFor={toInputId}>To</Label>
-							<Input
-								id={toInputId}
-								type="date"
-								value={dateTo}
-								onChange={(e) => updateFilter('to', e.target.value)}
-							/>
-						</div>
+					<div className="space-y-1.5">
+						<Label htmlFor={fromInputId}>From</Label>
+						<Input
+							id={fromInputId}
+							type="date"
+							value={dateFrom}
+							onChange={(e) => updateFilter('from', e.target.value)}
+						/>
+					</div>
+
+					<div className="space-y-1.5">
+						<Label htmlFor={toInputId}>To</Label>
+						<Input
+							id={toInputId}
+							type="date"
+							value={dateTo}
+							onChange={(e) => updateFilter('to', e.target.value)}
+						/>
 					</div>
 				</div>
 			</section>

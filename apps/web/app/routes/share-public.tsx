@@ -18,6 +18,8 @@ import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { OrbitalLoader } from '../components/ui/orbital-loader';
+import { ParticleCanvas } from '../components/ui/particle-canvas';
 import {
 	ApiError,
 	api,
@@ -140,12 +142,13 @@ export default function PublicSharePage() {
 		: 'FILE';
 
 	return (
-		<div className="min-h-screen bg-background kinko-canvas-dots text-foreground flex flex-col items-center justify-center p-6">
+		<div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 relative overflow-x-hidden">
+			<ParticleCanvas />
 			<motion.div
 				initial={{ opacity: 0, y: 12 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-				className="w-full max-w-md rounded-2xl border border-border/90 bg-card p-7 sm:p-8 shadow-[var(--shadow-elevated)] space-y-6"
+				className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card/85 backdrop-blur-md p-7 sm:p-8 shadow-[var(--shadow-elevated)] space-y-6"
 			>
 				<div className="flex items-center justify-between">
 					<Link
@@ -180,11 +183,8 @@ export default function PublicSharePage() {
 				</div>
 
 				{metaQuery.isLoading ? (
-					<div
-						role="status"
-						className="py-12 text-center text-sm text-muted-foreground"
-					>
-						Checking shared link…
+					<div className="py-12 flex items-center justify-center">
+						<OrbitalLoader label="Checking shared link…" />
 					</div>
 				) : metaQuery.isError ? (
 					<div className="py-6 text-center space-y-3">

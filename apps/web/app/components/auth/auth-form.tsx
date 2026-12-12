@@ -125,7 +125,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 			initial={{ opacity: 0, y: 12 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-			className="rounded-2xl border border-border/90 bg-card p-7 sm:p-8 shadow-[var(--shadow-elevated)]"
+			className="rounded-2xl border border-border bg-card/85 backdrop-blur-md p-7 sm:p-8 shadow-[var(--shadow-elevated)]"
 		>
 			{/* Mode switcher with shared layoutId indicator */}
 			<div
@@ -181,7 +181,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 			</div>
 
 			<div className="space-y-1.5 mb-6">
-				<h1 className="text-xl font-semibold tracking-tight text-balance">
+				<h1 className="text-xl font-medium tracking-[-0.02em] text-balance">
 					{mode === 'signin' ? 'Welcome back' : 'Create your account'}
 				</h1>
 				<p className="text-sm text-muted-foreground">

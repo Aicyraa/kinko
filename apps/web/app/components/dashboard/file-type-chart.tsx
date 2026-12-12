@@ -27,9 +27,9 @@ export function FileTypeChart({
 	}, []);
 
 	return (
-		<section className="rounded-xl border border-border bg-card p-6 space-y-4">
+		<section className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-[var(--shadow-card)]">
 			<div>
-				<h2 className="text-sm font-semibold tracking-tight">
+				<h2 className="text-sm font-medium tracking-tight">
 					File Type Distribution
 				</h2>
 				<p className="text-xs text-muted-foreground mt-0.5">

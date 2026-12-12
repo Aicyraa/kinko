@@ -28,9 +28,9 @@ test.describe('Kinko Dashboard Overview & Analytics (#55-#62)', () => {
 		).toBeVisible({ timeout: 15_000 });
 
 		// Storage usage card & progressbar (#56)
-		await expect(page.getByText('Vault Storage Capacity')).toBeVisible();
+		await expect(page.getByText('Storage', { exact: true })).toBeVisible();
 		await expect(
-			page.getByRole('progressbar', { name: 'Vault storage usage' }),
+			page.getByRole('progressbar', { name: 'Storage usage' }),
 		).toBeVisible();
 
 		// KPI cards (#57, #58)

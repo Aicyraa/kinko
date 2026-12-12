@@ -53,7 +53,7 @@ test.describe('Kinko File Manager UI (#33-#43)', () => {
 		});
 		await page
 			.getByRole('navigation', { name: 'Folder breadcrumbs' })
-			.getByRole('link', { name: 'Vault Root' })
+			.getByRole('link', { name: 'My Files' })
 			.click();
 		await expect(page).toHaveURL(/\/files$/, { timeout: 10_000 });
 		await expect(

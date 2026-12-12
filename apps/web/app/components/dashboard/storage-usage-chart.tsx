@@ -32,14 +32,14 @@ export function StorageUsageChart({
 	}, []);
 
 	return (
-		<section className="rounded-xl border border-border bg-card p-6 space-y-4">
+		<section className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-[var(--shadow-card)]">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h2 className="text-sm font-semibold tracking-tight">
+					<h2 className="text-sm font-medium tracking-tight">
 						Storage Usage Trend
 					</h2>
 					<p className="text-xs text-muted-foreground mt-0.5">
-						Daily vault footprint over the last {days} days
+						Last {days} days
 					</p>
 				</div>
 

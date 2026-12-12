@@ -60,17 +60,18 @@ export function KpiCards({
 							delay: idx * 0.04,
 							ease: [0.22, 1, 0.36, 1],
 						}}
-						className="rounded-xl border border-border bg-card p-5 space-y-3"
+						className="rounded-xl border border-border bg-card p-5 space-y-3 shadow-[var(--shadow-card)]"
 					>
 						<div className="flex items-center justify-between gap-2">
 							<span className="text-xs font-medium text-muted-foreground">
 								{item.label}
 							</span>
-							<div className="size-8 rounded-lg bg-secondary border border-border flex items-center justify-center">
-								<Icon className="size-3.5" aria-hidden="true" />
-							</div>
+							<Icon
+								className="size-3.5 text-muted-foreground"
+								aria-hidden="true"
+							/>
 						</div>
-						<div className="text-2xl font-semibold tracking-tight font-mono tabular-nums">
+						<div className="text-3xl font-medium tracking-[-0.03em] font-mono tabular-nums">
 							{item.value}
 						</div>
 					</motion.article>

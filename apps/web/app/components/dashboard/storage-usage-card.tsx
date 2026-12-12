@@ -22,17 +22,16 @@ export function StorageUsageCard({
 			initial={{ opacity: 0, y: 10 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.25 }}
-			className="rounded-xl border border-border bg-card p-6 space-y-4"
+			className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-[var(--shadow-card)]"
 		>
 			<div className="flex items-start justify-between gap-4">
-				<div className="flex items-center gap-3">
-					<div className="size-10 rounded-lg bg-secondary border border-border flex items-center justify-center">
-						<HardDrive className="size-4" aria-hidden="true" />
-					</div>
+				<div className="flex items-center gap-2.5">
+					<HardDrive
+						className="size-4 text-muted-foreground shrink-0"
+						aria-hidden="true"
+					/>
 					<div>
-						<h2 className="text-sm font-semibold tracking-tight">
-							Vault Storage Capacity
-						</h2>
+						<h2 className="text-sm font-medium tracking-tight">Storage</h2>
 						<p className="text-xs text-muted-foreground font-mono tabular-nums mt-0.5">
 							{formatBytes(usedBytes)} used of {formatBytes(quotaBytes)}
 						</p>
@@ -48,8 +47,8 @@ export function StorageUsageCard({
 				aria-valuenow={usagePercent}
 				aria-valuemin={0}
 				aria-valuemax={100}
-				aria-label="Vault storage usage"
-				className="h-2.5 w-full rounded-full bg-secondary overflow-hidden border border-border/60"
+				aria-label="Storage usage"
+				className="h-2 w-full rounded-full bg-secondary overflow-hidden border border-border"
 			>
 				<motion.div
 					className="h-full rounded-full bg-primary"
@@ -62,7 +61,7 @@ export function StorageUsageCard({
 			</div>
 
 			<div className="flex items-center justify-between text-xs text-muted-foreground font-mono tabular-nums">
-				<span>Active + Trash objects</span>
+				<span>Workspace quota</span>
 				<span>{formatBytes(remainingBytes)} available</span>
 			</div>
 		</motion.section>
